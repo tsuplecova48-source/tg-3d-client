@@ -3,45 +3,106 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>TG 3D Game</title>
+  <title>MyRobloxTG</title>
   <style>
-    * { margin: 0; padding: 0; box-sizing: border-box; }
-    html, body { width: 100%; height: 100%; overflow: hidden; background: #87ceeb; touch-action: none; }
-    canvas { display: block; }
+    * { margin:0; padding:0; box-sizing:border-box; }
+    html, body { width:100%; height:100%; overflow:hidden; background:#1a1a2e; touch-action:none; font-family:-apple-system,sans-serif; }
+    canvas { display:block; }
+
+    /* Лобби */
+    #lobby {
+      position:fixed; inset:0; display:flex; flex-direction:column;
+      align-items:center; justify-content:center; gap:14px;
+      background:linear-gradient(135deg,#1a1a2e,#16213e,#0f3460);
+      z-index:100; padding:20px;
+    }
+    #lobby h1 { color:#fff; font-size:26px; margin-bottom:8px; }
+    .game-card {
+      width:min(85%,360px); padding:18px 22px; border-radius:16px;
+      color:#fff; font-size:18px; font-weight:bold;
+      display:flex; align-items:center; gap:14px;
+      border:2px solid rgba(255,255,255,0.2);
+      cursor:pointer; transition:transform .15s;
+    }
+    .game-card:active { transform:scale(0.97); }
+    .game-card .emoji { font-size:32px; }
+    .game-card .sub { font-size:12px; font-weight:normal; opacity:.8; }
+
+    /* Кнопка назад */
+    #backBtn {
+      position:fixed; top:10px; left:10px; z-index:50;
+      background:rgba(0,0,0,0.5); color:#fff; border:none;
+      padding:8px 16px; border-radius:20px; font-size:14px;
+      cursor:pointer; display:none;
+    }
+
+    /* Игровой контейнер */
+    #gameContainer { position:fixed; inset:0; display:none; }
 
     /* Джойстик */
     #joystick {
-      position: fixed; left: 30px; bottom: 40px;
-      width: 120px; height: 120px; border-radius: 50%;
-      background: rgba(255,255,255,0.25);
-      border: 2px solid rgba(255,255,255,0.6);
-      touch-action: none; z-index: 10;
+      position:fixed; left:30px; bottom:40px; width:120px; height:120px;
+      border-radius:50%; background:rgba(255,255,255,0.25);
+      border:2px solid rgba(255,255,255,0.6); touch-action:none; z-index:10;
+      display:none;
     }
     #stick {
-      position: absolute; left: 50%; top: 50%;
-      width: 50px; height: 50px; border-radius: 50%;
-      background: rgba(255,255,255,0.8);
-      transform: translate(-50%, -50%);
-      pointer-events: none;
+      position:absolute; left:50%; top:50%; width:50px; height:50px;
+      border-radius:50%; background:rgba(255,255,255,0.8);
+      transform:translate(-50%,-50%); pointer-events:none;
     }
 
-    /* Инфо */
     #info {
-      position: fixed; top: 10px; left: 50%; transform: translateX(-50%);
-      color: #fff; font-family: sans-serif; font-size: 13px;
-      background: rgba(0,0,0,0.4); padding: 6px 14px; border-radius: 20px;
-      z-index: 10; white-space: nowrap;
+      position:fixed; top:10px; left:50%; transform:translateX(-50%);
+      color:#fff; font-size:13px; background:rgba(0,0,0,0.4);
+      padding:6px 14px; border-radius:20px; z-index:10;
+      display:none;
     }
   </style>
 </head>
 <body>
+
+  <!-- Лобби -->
+  <div id="lobby">
+    <h1>🎮 MyRobloxTG</h1>
+    <div class="game-card" data-game="growgarden" style="background:linear-gradient(90deg,#2e7d32,#66bb6a)">
+      <span class="emoji">🌱</span>
+      <div>Grow a Garden<br><span class="sub">Сажай, выращивай, собирай</span></div>
+    </div>
+    <div class="game-card" data-game="adoptme" style="background:linear-gradient(90deg,#e65100,#ff9800)">
+      <span class="emoji">🐶</span>
+      <div>Adopt Me<br><span class="sub">Питомцы, торговля</span></div>
+    </div>
+    <div class="game-card" data-game="brainrot" style="background:linear-gradient(90deg,#6a1b9a,#ab47bc)">
+      <span class="emoji">💀</span>
+      <div>Steal a Brainrot<br><span class="sub">Кради и убегай</span></div>
+    </div>
+    <div class="game-card" data-game="violence" style="background:linear-gradient(90deg,#b71c1c,#ef5350)">
+      <span class="emoji">⚔️</span>
+      <div>Violence District<br><span class="sub">PvP-арена</span></div>
+    </div>
+  </div>
+
+  <!-- Кнопка назад -->
+  <button id="backBtn">← Лобби</button>
+
+  <!-- Игровой контейнер -->
+  <div id="gameContainer"></div>
+
+  <!-- Джойстик (общий) -->
+  <div id="joystick"><div id="stick"></div></div>
   <div id="info">Подключение...</div>
 
-  <div id="joystick"><div id="stick"></div></div>
-
+  <!-- Зависимости -->
   <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/socket.io-client@4.7.2/dist/socket.io.min.js"></script>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
+
+  <!-- Логика -->
   <script src="./game.js"></script>
+  <script src="./games/growgarden.js"></script>
+  <script src="./games/adoptme.js"></script>
+  <script src="./games/brainrot.js"></script>
+  <script src="./games/violence.js"></script>
 </body>
 </html>
